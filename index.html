@@ -410,6 +410,19 @@ small, .muted {
   }
 }
 
+#searchExam,
+#filterExam {
+  margin-bottom: 12px;
+}
+
+#searchExam {
+  margin-top: 5px;
+}
+
+#filterExam {
+  cursor: pointer;
+}
+
 </style>
 </head>
 <body><main class="wrap">
@@ -472,10 +485,25 @@ small, .muted {
     <div id="createMsg"></div>
   </div>
 
-  <div class="card">
-    <h2>Daftar Ujian Saya</h2>
-    <div id="examList"></div>
-  </div>
+  
+<div class="card">
+  <h2>Daftar Ujian Saya</h2>
+
+  <input
+    id="searchExam"
+    type="text"
+    placeholder="Cari judul atau mata pelajaran..."
+  >
+
+  <select id="filterExam">
+    <option value="all">Semua Ujian</option>
+    <option value="active">Ujian Aktif</option>
+    <option value="closed">Ujian Ditutup</option>
+  </select>
+
+  <div id="examList"></div>
+</div>
+
 
 </div>
 
