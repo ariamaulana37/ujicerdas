@@ -19,9 +19,9 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 // CONFIG: paste Project URL and Publishable key from Supabase here.
-const SUPABASE_URL='https://bgdyrjaodpzbsayggsx.supabase.co';
+const SUPABASE_URL='bgdyrjaodpzbsayggsx.supabase.co';
 const SUPABASE_KEY='sb_publishable_saoUQV3tfyt_bP4CqhP_Dw_Xy0Ve9DO';
-const configured=!SUPABASE_URL.includes('https://bgdyrjaodpzbsayggsx.supabase.co')&&!SUPABASE_KEY.includes('sb_publishable_saoUQV3tfyt_bP4CqhP_Dw_Xy0Ve9DO');
+const configured=!SUPABASE_URL.includes('bgdyrjaodpzbsayggsx.supabase.co')&&!SUPABASE_KEY.includes('sb_publishable_saoUQV3tfyt_bP4CqhP_Dw_Xy0Ve9DO');
 const sb=configured?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
 const $=id=>document.getElementById(id); let currentUser=null,studentExam=null,timerInterval=null;
 $('configWarn').classList.toggle('hidden',configured);
