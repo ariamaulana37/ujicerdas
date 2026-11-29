@@ -424,7 +424,61 @@ small, .muted {
 <div class="tabs"><button id="teacherTab" class="on">Guru</button><button id="studentTab">Siswa</button></div>
 <section id="teacher">
 <div class="card"><h2>Login Guru</h2><label>Email</label><input id="email" type="email" placeholder="email guru"><label>Password</label><input id="password" type="password" placeholder="password"><div class="row"><button id="signIn">Login</button><button id="signUp" style="background:#4b657f">Daftar akun</button></div><button id="signOut" class="hidden" style="background:#777">Logout</button><div id="authMsg" class="muted"></div></div>
- <div id="teacherArea" class="hidden">  <div class="dashboard-welcome">   <h2>Dashboard Guru</h2>   <p>Selamat datang di panel pengelolaan UJI Online SDN Karanganyar.</p> </div>  <div class="stats-grid">   <div class="stat-card">     <span>Total Ujian</span>     <strong id="totalExams">0</strong>   </div>   <div class="stat-card">     <span>Ujian Aktif</span>     <strong id="activeExams">0</strong>   </div> </div>  <div class="card">   <div class="section-heading">     <h2>Buat Ujian Baru</h2>   </div> ```  **Catatan:** Jangan hapus isi form Buat Ujian yang sudah ada. Setelah bagian form selesai, cari bagian penutup sebelum `Daftar Ujian Saya`, lalu pastikan susunannya seperti ini:  ```html </div>  <div class="card">   <div class="section-heading">     <h2>Daftar Ujian Saya</h2>   </div>   <div id="examList"></div> </div>  </div> ```  Dengan begitu, ID penting seperti `title`, `subject`, `className`, `duration`, `doc`, dan `createExam` tetap sama.  ## 3. Tambahkan penghitung ujian  Sekarang cari fungsi:  ```javascript  async function loadExams(){   let {data,error}=await sb     .from('exams')     .select('*')     .order('created_at',{ascending:false});    if(error){     $('examList').textContent=error.message;     return;   }    const exams=data||[];    $('totalExams').textContent=exams.length;   $('activeExams').textContent=exams.filter(e=>e.active).length;    $('examList').innerHTML='';    if(exams.length===0){     $('examList').innerHTML=       '<p class="muted">Belum ada ujian yang dibuat.</p>';     return;   }    exams.forEach(e=>{     let d=document.createElement('div');     d.className='exam';      d.innerHTML=`       <div class="exam-title">${escapeHtml(e.title)}</div>        <div class="exam-info">         Mata Pelajaran: ${escapeHtml(e.subject||'-')}<br>         Kelas: ${escapeHtml(e.class_name||'-')}<br>         Durasi: ${e.duration_minutes||0} menit       </div>        <div class="exam-code">         <strong>${escapeHtml(e.code)}</strong>         <button class="copy-btn" type="button">Salin Kode</button>       </div>        <span class="exam-status ${e.active?'active':'closed'}">         ${e.active?'● Aktif':'● Ditutup'}       </span>     `;      const copy=d.querySelector('.copy-btn');      copy.onclick=async()=>{       try{         await navigator.clipboard.writeText(e.code);         copy.textContent='Tersalin!';         setTimeout(()=>copy.textContent='Salin Kode',1500);       }catch(err){         alert('Tidak dapat menyalin kode. Silakan salin secara manual: '+e.code);       }     };      let actions=document.createElement('div');     actions.className='exam-actions';      let toggle=document.createElement('button');     toggle.textContent=e.active?'Tutup Ujian':'Aktifkan Ujian';     toggle.style.background='#526780';      toggle.onclick=async()=>{       let r=await sb.from('exams')         .update({active:!e.active})         .eq('id',e.id);        if(r.error){         alert(r.error.message);         return;       }        loadExams();     };      let del=document.createElement('button');     del.textContent='Hapus Ujian';     del.className='danger';      del.onclick=async()=>{       if(!confirm('Yakin ingin menghapus ujian ini?'))return;        let storage=await sb.storage         .from('exam-documents')         .remove([e.file_path]);        if(storage.error){         alert('Gagal menghapus dokumen: '+storage.error.message);         return;       }        let r=await sb.from('exams')         .delete()         .eq('id',e.id);        if(r.error){         alert(r.error.message);         return;       }        loadExams();     };      actions.append(toggle,del);     d.append(actions);      $('examList').append(d);   }); } ```  Di dalam fungsi tersebut, cari baris:  ```javascript $('examList').innerHTML=''; ```  Tepat setelahnya tambahkan:  ```javascript $('totalExams').textContent=(data||[]).length; $('activeExams').textContent=(data||[]).filter(e=>e.active).length; ```  ---  ## 4. Hasil yang diharapkan  <box border radius="xl" padding={3} gap={3}>   <title size="lg" color="#173c70">Dashboard Guru</title>   <text color="secondary" size="sm">UJI Online SDN Karanganyar</text>   <grid columns={2} gap={2}>     <grid-item>       <box background="#eef4ff" radius="lg" padding={3}>         <text color="secondary" size="xs">Total Ujian</text>         <title size="2xl" color="#1763c5">5</title>       </box>     </grid-item>     <grid-item>       <box background="#eaf7ef" radius="lg" padding={3}>         <text color="secondary" size="xs">Ujian Aktif</text>         <title size="2xl" color="#178044">3</title>       </box>     </grid-item>   </grid>   **Buat Ujian Baru**   <box border radius="lg" padding={3} gap={2}>     <text color="secondary" size="xs">Contoh tampilan form</text>     **Judul ujian**      <box background="surface-secondary" radius="md" padding={2}>       Ujian IPAS Semester 1     </box>     **Mata pelajaran dan kelas**     <row>       <box flex="1" background="surface-secondary" radius="md" padding={2}>IPAS</box>       <box flex="1" background="surface-secondary" radius="md" padding={2}>6</box>     </row>     <box background="#1763c5" radius="md" padding={2}>       <text color="#ffffff" textAlign="center" weight="semibold">Upload & Buat Ujian</text>     </box>   </box> </box>  *Angka pada contoh hanya ilustrasi.*  **Penting:** Simpan perubahan dan uji login guru serta pembuatan ujian. Jangan mengubah bagian konfigurasi Supabase.  Setelah selesai, beri tahu saya apakah dashboard berhasil muncul. Kita lanjutkan dengan fitur salin kode ujian dan tampilan daftar ujian.<div class="card"><h2>Buat Ujian</h2><label>Judul ujian</label><input id="title" placeholder="Contoh: Ujian IPAS Semester 1"><div class="row"><div><label>Mata pelajaran</label><input id="subject" placeholder="IPAS"></div><div><label>Kelas</label><input id="className" placeholder="6"></div></div><label>Durasi (menit, 0 = tanpa timer)</label><input id="duration" type="number" min="0" value="90"><label>Dokumen soal (PDF atau DOCX)</label><input id="doc" type="file" accept=".pdf,.docx,application/pdf"><button id="createExam">Upload & Buat Ujian</button><div id="createMsg"></div></div><div class="card"><h2>Daftar Ujian Saya</h2><div id="examList"></div></div></div>
+ 
+<div id="teacherArea" class="hidden">
+
+  <div class="dashboard-welcome">
+    <h2>Dashboard Guru</h2>
+    <p>Selamat datang di panel pengelolaan UJI Online SDN Karanganyar.</p>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <span>Total Ujian</span>
+      <strong id="totalExams">0</strong>
+    </div>
+
+    <div class="stat-card">
+      <span>Ujian Aktif</span>
+      <strong id="activeExams">0</strong>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Buat Ujian Baru</h2>
+
+    <label>Judul ujian</label>
+    <input id="title" placeholder="Contoh: Ujian IPAS Semester 1">
+
+    <div class="row">
+      <div>
+        <label>Mata pelajaran</label>
+        <input id="subject" placeholder="IPAS">
+      </div>
+
+      <div>
+        <label>Kelas</label>
+        <input id="className" placeholder="6">
+      </div>
+    </div>
+
+    <label>Durasi (menit, 0 = tanpa timer)</label>
+    <input id="duration" type="number" min="0" value="90">
+
+    <label>Dokumen soal (PDF atau DOCX)</label>
+    <input id="doc" type="file" accept=".pdf,.docx,application/pdf">
+
+    <button id="createExam">Upload & Buat Ujian</button>
+    <div id="createMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>Daftar Ujian Saya</h2>
+    <div id="examList"></div>
+  </div>
+
+</div>
+
 </section>
 <section id="student" class="hidden"><div class="card"><h2>Masuk Ujian</h2><label>Nama siswa</label><input id="studentName" placeholder="Nama lengkap"><label>Kelas</label><input id="studentClass" placeholder="Contoh: 6A"><label>Kode ujian</label><input id="examCode" placeholder="Kode dari guru"><button id="openExam">Buka Soal</button><div id="studentMsg"></div></div><div id="examViewer" class="hidden card"><h2 id="examTitle"></h2><div id="timer" class="status"></div><div class="notice">Kerjakan jawaban pada lembar kertas yang disediakan guru. Website ini tidak menerima atau menilai jawaban.</div><div id="docViewer"></div><button id="finishExam" class="danger" style="margin-top:12px">Selesai melihat soal</button></div></section>
 </main>
