@@ -505,7 +505,119 @@ $('signOut').onclick=async()=>{await sb.auth.signOut();currentUser=null;updateAu
 function updateAuth(){ $('teacherArea').classList.toggle('hidden',!currentUser);$('signOut').classList.toggle('hidden',!currentUser);message('authMsg',currentUser?'Login sebagai '+currentUser.email:'');if(currentUser)loadExams()}
 if(sb)sb.auth.getSession().then(({data})=>{currentUser=data.session?.user||null;updateAuth()});
 $('createExam').onclick=async()=>{let f=$('doc').files[0];if(!currentUser||!f)return message('createMsg','Login dan pilih dokumen terlebih dahulu.');let ext=f.name.toLowerCase().endsWith('.pdf')?'pdf':f.name.toLowerCase().endsWith('.docx')?'docx':null;if(!ext)return message('createMsg','Format harus PDF atau DOCX.');let code=Math.random().toString(36).slice(2,8).toUpperCase();let examId=crypto.randomUUID();let path=`${currentUser.id}/${examId}/${f.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`;message('createMsg','Mengunggah dokumen...');let up=await sb.storage.from('exam-documents').upload(path,f,{upsert:false});if(up.error)return message('createMsg','Upload gagal: '+up.error.message);let insert=await sb.from('exams').insert({id:examId,teacher_id:currentUser.id,title:$('title').value||f.name,subject:$('subject').value,class_name:$('className').value,duration_minutes:Number($('duration').value||0),code,file_path:path,file_name:f.name,file_type:ext,active:true}).select().single();if(insert.error){await sb.storage.from('exam-documents').remove([path]);return message('createMsg','Gagal membuat ujian: '+insert.error.message)}message('createMsg','Ujian berhasil dibuat. Kode: '+code);loadExams()};
-async function loadExams(){let {data,error}=await sb.from('exams').select('*').order('created_at',{ascending:false});if(error){$('examList').textContent=error.message;return}$('examList').innerHTML='';(data||[]).forEach(e=>{let d=document.createElement('div');d.className='exam';d.innerHTML=`<b>${escapeHtml(e.title)}</b><div class="muted">${escapeHtml(e.subject||'')} • Kelas ${escapeHtml(e.class_name||'')} • Kode: <b>${escapeHtml(e.code)}</b> • ${e.duration_minutes||0} menit</div><p>Status: ${e.active?'Aktif':'Ditutup'}</p>`;let toggle=document.createElement('button');toggle.textContent=e.active?'Tutup ujian':'Aktifkan';toggle.style.background='#526780';toggle.onclick=async()=>{let r=await sb.from('exams').update({active:!e.active}).eq('id',e.id);if(r.error)alert(r.error.message);loadExams()};let del=document.createElement('button');del.textContent='Hapus';del.className='danger';del.style.marginLeft='8px';del.onclick=async()=>{if(!confirm('Hapus ujian ini?'))return;await sb.storage.from('exam-documents').remove([e.file_path]);let r=await sb.from('exams').delete().eq('id',e.id);if(r.error)alert(r.error.message);loadExams()};d.append(toggle,del);$('examList').append(d)})}
+
+async function loadExams(){
+  let {data,error}=await sb
+    .from('exams')
+    .select('*')
+    .order('created_at',{ascending:false});
+
+  if(error){
+    $('examList').textContent=error.message;
+    return;
+  }
+
+  const exams=data||[];
+
+  $('totalExams').textContent=exams.length;
+  $('activeExams').textContent=exams.filter(e=>e.active).length;
+
+  $('examList').innerHTML='';
+
+  if(exams.length===0){
+    $('examList').innerHTML='<p class="muted">Belum ada ujian.</p>';
+    return;
+  }
+
+  exams.forEach(e=>{
+    let d=document.createElement('div');
+    d.className='exam';
+
+    d.innerHTML=`
+      <div class="exam-title">${escapeHtml(e.title)}</div>
+
+      <div class="exam-info">
+        Mata Pelajaran: ${escapeHtml(e.subject||'-')}<br>
+        Kelas: ${escapeHtml(e.class_name||'-')}<br>
+        Durasi: ${e.duration_minutes||0} menit
+      </div>
+
+      <div class="exam-code">
+        <strong>${escapeHtml(e.code)}</strong>
+        <button class="copy-btn" type="button">Salin Kode</button>
+      </div>
+
+      <span class="exam-status ${e.active?'active':'closed'}">
+        ${e.active?'● Aktif':'● Ditutup'}
+      </span>
+    `;
+
+    const copy=d.querySelector('.copy-btn');
+
+    copy.onclick=async()=>{
+      try{
+        await navigator.clipboard.writeText(e.code);
+        copy.textContent='Tersalin!';
+        setTimeout(()=>copy.textContent='Salin Kode',1500);
+      }catch(err){
+        alert('Salin kode secara manual: '+e.code);
+      }
+    };
+
+    let actions=document.createElement('div');
+    actions.className='exam-actions';
+
+    let toggle=document.createElement('button');
+    toggle.textContent=e.active?'Tutup Ujian':'Aktifkan Ujian';
+    toggle.style.background='#526780';
+
+    toggle.onclick=async()=>{
+      let r=await sb.from('exams')
+        .update({active:!e.active})
+        .eq('id',e.id);
+
+      if(r.error){
+        alert(r.error.message);
+        return;
+      }
+
+      loadExams();
+    };
+
+    let del=document.createElement('button');
+    del.textContent='Hapus Ujian';
+    del.className='danger';
+
+    del.onclick=async()=>{
+      if(!confirm('Yakin ingin menghapus ujian ini?'))return;
+
+      let storage=await sb.storage
+        .from('exam-documents')
+        .remove([e.file_path]);
+
+      if(storage.error){
+        alert(storage.error.message);
+        return;
+      }
+
+      let r=await sb.from('exams')
+        .delete()
+        .eq('id',e.id);
+
+      if(r.error){
+        alert(r.error.message);
+        return;
+      }
+
+      loadExams();
+    };
+
+    actions.append(toggle,del);
+    d.append(actions);
+    $('examList').append(d);
+  });
+}
+
 function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 $('openExam').onclick=async()=>{if(!sb)return message('studentMsg','Konfigurasi Supabase belum diisi.');let code=$('examCode').value.trim().toUpperCase();let {data,error}=await sb.rpc('get_active_exam_by_code',{exam_code:code});if(error||!data||!data.length)return message('studentMsg','Kode ujian tidak ditemukan atau ujian sudah ditutup.');studentExam=data[0];let signed=await sb.storage.from('exam-documents').createSignedUrl(studentExam.file_path,3600);if(signed.error)return message('studentMsg','Dokumen tidak dapat dibuka: '+signed.error.message);$('examTitle').textContent=studentExam.title;$('examViewer').classList.remove('hidden');$('studentMsg').textContent='';if(studentExam.file_type==='pdf')$('docViewer').innerHTML=`<iframe class="viewer" src="${signed.data.signedUrl}" title="Dokumen soal PDF"></iframe>`;else $('docViewer').innerHTML=`<div class="notice">Word (DOCX) dapat diunduh untuk dibaca. Tata letak dapat berbeda jika dibuka di browser.</div><a href="${signed.data.signedUrl}" target="_blank" rel="noopener">Buka / unduh dokumen Word</a>`;if(studentExam.duration_minutes>0)startTimer(studentExam.duration_minutes*60);else $('timer').textContent='Tanpa batas waktu';};
 function startTimer(seconds){clearInterval(timerInterval);let left=seconds;const tick=()=>{let m=Math.floor(left/60),s=left%60;$('timer').textContent=`Sisa waktu: ${m}:${String(s).padStart(2,'0')}`;if(left<=0){clearInterval(timerInterval);finishView()}left--};tick();timerInterval=setInterval(tick,1000)}
