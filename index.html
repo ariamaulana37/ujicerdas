@@ -239,6 +239,95 @@ small, .muted {
   }
 }
 
+/* DASHBOARD GURU */
+.dashboard-welcome {
+  background: linear-gradient(120deg, #eaf2ff, #f5f8ff);
+  border: 1px solid #dce8fa;
+  border-radius: 16px;
+  padding: 22px;
+  margin: 15px 0;
+}
+
+.dashboard-welcome h2 {
+  margin: 0 0 8px;
+  color: #173c70;
+}
+
+.dashboard-welcome p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin: 16px 0;
+}
+
+.stat-card {
+  background: white;
+  padding: 18px;
+  border: 1px solid #e3eaf4;
+  border-radius: 15px;
+  box-shadow: 0 3px 12px #172b4d08;
+}
+
+.stat-card span {
+  display: block;
+  color: #718096;
+  font-size: 13px;
+}
+
+.stat-card strong {
+  display: block;
+  color: #1763c5;
+  font-size: 29px;
+  margin-top: 5px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 16px;
+}
+
+.section-heading h2 {
+  margin: 0;
+}
+
+.exam {
+  padding: 18px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid #e1e8f2;
+  margin: 13px 0;
+}
+
+.exam button {
+  margin-top: 8px;
+}
+
+.exam button + button {
+  margin-left: 7px;
+}
+
+@media(max-width:600px) {
+  .stats-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .stat-card {
+    padding: 14px;
+  }
+
+  .stat-card strong {
+    font-size: 24px;
+  }
+}
+
 </style>
 </head>
 <body><main class="wrap">
@@ -253,7 +342,7 @@ small, .muted {
 <div class="tabs"><button id="teacherTab" class="on">Guru</button><button id="studentTab">Siswa</button></div>
 <section id="teacher">
 <div class="card"><h2>Login Guru</h2><label>Email</label><input id="email" type="email" placeholder="email guru"><label>Password</label><input id="password" type="password" placeholder="password"><div class="row"><button id="signIn">Login</button><button id="signUp" style="background:#4b657f">Daftar akun</button></div><button id="signOut" class="hidden" style="background:#777">Logout</button><div id="authMsg" class="muted"></div></div>
-<div id="teacherArea" class="hidden"><div class="card"><h2>Buat Ujian</h2><label>Judul ujian</label><input id="title" placeholder="Contoh: Ujian IPAS Semester 1"><div class="row"><div><label>Mata pelajaran</label><input id="subject" placeholder="IPAS"></div><div><label>Kelas</label><input id="className" placeholder="6"></div></div><label>Durasi (menit, 0 = tanpa timer)</label><input id="duration" type="number" min="0" value="90"><label>Dokumen soal (PDF atau DOCX)</label><input id="doc" type="file" accept=".pdf,.docx,application/pdf"><button id="createExam">Upload & Buat Ujian</button><div id="createMsg"></div></div><div class="card"><h2>Daftar Ujian Saya</h2><div id="examList"></div></div></div>
+ <div id="teacherArea" class="hidden">  <div class="dashboard-welcome">   <h2>Dashboard Guru</h2>   <p>Selamat datang di panel pengelolaan UJI Online SDN Karanganyar.</p> </div>  <div class="stats-grid">   <div class="stat-card">     <span>Total Ujian</span>     <strong id="totalExams">0</strong>   </div>   <div class="stat-card">     <span>Ujian Aktif</span>     <strong id="activeExams">0</strong>   </div> </div>  <div class="card">   <div class="section-heading">     <h2>Buat Ujian Baru</h2>   </div> ```  **Catatan:** Jangan hapus isi form Buat Ujian yang sudah ada. Setelah bagian form selesai, cari bagian penutup sebelum `Daftar Ujian Saya`, lalu pastikan susunannya seperti ini:  ```html </div>  <div class="card">   <div class="section-heading">     <h2>Daftar Ujian Saya</h2>   </div>   <div id="examList"></div> </div>  </div> ```  Dengan begitu, ID penting seperti `title`, `subject`, `className`, `duration`, `doc`, dan `createExam` tetap sama.  ## 3. Tambahkan penghitung ujian  Sekarang cari fungsi:  ```javascript async function loadExams(){ ```  Di dalam fungsi tersebut, cari baris:  ```javascript $('examList').innerHTML=''; ```  Tepat setelahnya tambahkan:  ```javascript $('totalExams').textContent=(data||[]).length; $('activeExams').textContent=(data||[]).filter(e=>e.active).length; ```  ---  ## 4. Hasil yang diharapkan  <box border radius="xl" padding={3} gap={3}>   <title size="lg" color="#173c70">Dashboard Guru</title>   <text color="secondary" size="sm">UJI Online SDN Karanganyar</text>   <grid columns={2} gap={2}>     <grid-item>       <box background="#eef4ff" radius="lg" padding={3}>         <text color="secondary" size="xs">Total Ujian</text>         <title size="2xl" color="#1763c5">5</title>       </box>     </grid-item>     <grid-item>       <box background="#eaf7ef" radius="lg" padding={3}>         <text color="secondary" size="xs">Ujian Aktif</text>         <title size="2xl" color="#178044">3</title>       </box>     </grid-item>   </grid>   **Buat Ujian Baru**   <box border radius="lg" padding={3} gap={2}>     <text color="secondary" size="xs">Contoh tampilan form</text>     **Judul ujian**      <box background="surface-secondary" radius="md" padding={2}>       Ujian IPAS Semester 1     </box>     **Mata pelajaran dan kelas**     <row>       <box flex="1" background="surface-secondary" radius="md" padding={2}>IPAS</box>       <box flex="1" background="surface-secondary" radius="md" padding={2}>6</box>     </row>     <box background="#1763c5" radius="md" padding={2}>       <text color="#ffffff" textAlign="center" weight="semibold">Upload & Buat Ujian</text>     </box>   </box> </box>  *Angka pada contoh hanya ilustrasi.*  **Penting:** Simpan perubahan dan uji login guru serta pembuatan ujian. Jangan mengubah bagian konfigurasi Supabase.  Setelah selesai, beri tahu saya apakah dashboard berhasil muncul. Kita lanjutkan dengan fitur salin kode ujian dan tampilan daftar ujian.<div class="card"><h2>Buat Ujian</h2><label>Judul ujian</label><input id="title" placeholder="Contoh: Ujian IPAS Semester 1"><div class="row"><div><label>Mata pelajaran</label><input id="subject" placeholder="IPAS"></div><div><label>Kelas</label><input id="className" placeholder="6"></div></div><label>Durasi (menit, 0 = tanpa timer)</label><input id="duration" type="number" min="0" value="90"><label>Dokumen soal (PDF atau DOCX)</label><input id="doc" type="file" accept=".pdf,.docx,application/pdf"><button id="createExam">Upload & Buat Ujian</button><div id="createMsg"></div></div><div class="card"><h2>Daftar Ujian Saya</h2><div id="examList"></div></div></div>
 </section>
 <section id="student" class="hidden"><div class="card"><h2>Masuk Ujian</h2><label>Nama siswa</label><input id="studentName" placeholder="Nama lengkap"><label>Kelas</label><input id="studentClass" placeholder="Contoh: 6A"><label>Kode ujian</label><input id="examCode" placeholder="Kode dari guru"><button id="openExam">Buka Soal</button><div id="studentMsg"></div></div><div id="examViewer" class="hidden card"><h2 id="examTitle"></h2><div id="timer" class="status"></div><div class="notice">Kerjakan jawaban pada lembar kertas yang disediakan guru. Website ini tidak menerima atau menilai jawaban.</div><div id="docViewer"></div><button id="finishExam" class="danger" style="margin-top:12px">Selesai melihat soal</button></div></section>
 </main>
