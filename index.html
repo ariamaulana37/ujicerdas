@@ -4,14 +4,251 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>UJI Online SDN Karanganyar</title>
 <style>
-:root{font-family:system-ui,Arial,sans-serif;color:#172033;background:#f4f7fb}*{box-sizing:border-box}body{margin:0}.wrap{max-width:960px;margin:auto;padding:18px}.top{background:#123d78;color:white;padding:22px;border-radius:16px;margin-bottom:16px}.top h1{margin:0 0 5px}.card{background:white;border:1px solid #e1e7ef;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #14233a08}.tabs{display:flex;gap:8px;margin:10px 0}.tabs button,button{border:0;border-radius:9px;padding:10px 14px;background:#1763c5;color:white;font-weight:600;cursor:pointer}.tabs button{background:#dce8f7;color:#163b6b}.tabs button.on{background:#1763c5;color:white}input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;margin:5px 0 12px;font:inherit}label{font-weight:600;font-size:.95rem}small,.muted{color:#637083}.hidden{display:none}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.exam{border:1px solid #dce4ee;border-radius:10px;padding:12px;margin:8px 0}.viewer{width:100%;height:72vh;border:1px solid #dbe3ee;border-radius:8px;background:white}.notice{padding:10px;border-radius:9px;background:#fff7d9;margin:10px 0}.danger{background:#a52b2b}.status{padding:9px;border-radius:8px;background:#e8f6ed;color:#176c39;margin:8px 0}@media(max-width:600px){.row{grid-template-columns:1fr}.wrap{padding:12px}.viewer{height:65vh}}
+
+:root {
+  font-family: Inter, system-ui, Arial, sans-serif;
+  color: #172b4d;
+  background: #f3f6fc;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top right, #e1ecff 0, transparent 35%),
+    #f3f6fc;
+}
+
+.wrap {
+  max-width: 1050px;
+  margin: auto;
+  padding: 24px;
+}
+
+.top {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(125deg, #12366b, #1763b5);
+  color: white;
+  padding: 32px;
+  border-radius: 22px;
+  margin-bottom: 24px;
+  box-shadow: 0 12px 30px #123d7830;
+}
+
+.top:after {
+  content: "";
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: #ffffff12;
+  right: -55px;
+  top: -90px;
+}
+
+.top h1 {
+  margin: 0 0 5px;
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.top div {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.top p {
+  color: #dceaff;
+  margin: 12px 0 0;
+  font-size: 14px;
+}
+
+.card {
+  background: white;
+  border: 1px solid #e5eaf2;
+  border-radius: 18px;
+  padding: 24px;
+  margin: 16px 0;
+  box-shadow: 0 5px 18px #172b4d0a;
+}
+
+.card h2 {
+  margin: 0 0 20px;
+  color: #173c70;
+  font-size: 21px;
+}
+
+.tabs {
+  display: flex;
+  gap: 12px;
+  margin: 20px 0;
+  background: #e8eef8;
+  padding: 6px;
+  border-radius: 14px;
+}
+
+button {
+  border: 0;
+  border-radius: 10px;
+  padding: 12px 18px;
+  background: #1763c5;
+  color: white;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  transition: .2s;
+}
+
+button:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.tabs button {
+  flex: 1;
+  background: transparent;
+  color: #526780;
+  border-radius: 10px;
+}
+
+.tabs button.on {
+  background: white;
+  color: #1763c5;
+  box-shadow: 0 2px 8px #172b4d12;
+}
+
+input, select {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid #d7dfeb;
+  border-radius: 10px;
+  margin: 7px 0 16px;
+  font: inherit;
+  background: #fbfcff;
+  outline: none;
+}
+
+input:focus, select:focus {
+  border-color: #1763c5;
+  box-shadow: 0 0 0 3px #1763c51a;
+}
+
+label {
+  font-weight: 650;
+  font-size: 14px;
+  color: #344b68;
+}
+
+small, .muted {
+  color: #718096;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.exam {
+  border: 1px solid #e1e8f2;
+  border-radius: 13px;
+  padding: 16px;
+  margin: 12px 0;
+  background: #fbfdff;
+}
+
+.exam p {
+  color: #526780;
+  font-size: 14px;
+}
+
+.viewer {
+  width: 100%;
+  height: 75vh;
+  border: 1px solid #dbe3ee;
+  border-radius: 12px;
+  background: white;
+}
+
+.notice {
+  padding: 14px;
+  border-radius: 12px;
+  background: #fff8e5;
+  border: 1px solid #f4e6b9;
+  color: #775b18;
+  margin: 14px 0;
+  font-size: 14px;
+}
+
+.danger {
+  background: #bd3434;
+}
+
+.status {
+  padding: 12px;
+  border-radius: 11px;
+  background: #e8f6ed;
+  color: #176c39;
+  margin: 12px 0;
+  font-weight: 700;
+}
+
+#authMsg, #createMsg, #studentMsg {
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+#finishExam {
+  width: 100%;
+}
+
+@media(max-width:600px) {
+  .wrap {
+    padding: 13px;
+  }
+
+  .top {
+    padding: 25px 20px;
+    border-radius: 17px;
+  }
+
+  .top h1 {
+    font-size: 28px;
+  }
+
+  .card {
+    padding: 18px;
+  }
+
+  .row {
+    grid-template-columns: 1fr;
+  }
+
+  .viewer {
+    height: 65vh;
+  }
+}
+
 </style>
 </head>
-<body><main class="wrap"><header class="top">
+<body><main class="wrap">
+<header class="top">
   <h1>UJI Online</h1>
   <div>SDN Karanganyar</div>
-  <p>Platform Ujian Berbasis Dokumen • Jawaban di Kertas</p>
+  <p>Platform Ujian Digital Sekolah</p>
+  <p>Belajar • Berlatih • Berprestasi</p>
 </header>
+
 <div id="configWarn" class="notice">Konfigurasi Supabase belum diisi. Isi URL dan Publishable Key di bagian CONFIG pada file ini.</div>
 <div class="tabs"><button id="teacherTab" class="on">Guru</button><button id="studentTab">Siswa</button></div>
 <section id="teacher">
